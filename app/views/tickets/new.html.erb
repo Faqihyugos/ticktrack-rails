@@ -1,0 +1,45 @@
+<div class="max-w-2xl mx-auto">
+  <div class="mb-6">
+    <%= link_to "← Back to Tickets", tickets_path, class: "text-blue-600 hover:text-blue-800 font-medium" %>
+  </div>
+
+  <div class="bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6">
+      <h1 class="text-2xl font-bold text-gray-900">New Ticket</h1>
+    </div>
+    <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+      <%= form_with model: @ticket, class: "space-y-6" do |form| %>
+        <% if @ticket.errors.any? %>
+          <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">
+            <h2 class="font-medium"><%= pluralize(@ticket.errors.count, "error") %> prohibited this ticket from being saved:</h2>
+            <ul class="mt-2 list-disc list-inside text-sm">
+              <% @ticket.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div>
+          <%= form.label :title, "Title", class: "block text-sm font-medium text-gray-700" %>
+          <%= form.text_field :title, required: true, placeholder: "Enter ticket title", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm px-2 py-2 focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= form.label :description, "Description", class: "block text-sm font-medium text-gray-700" %>
+          <%= form.text_area :description, rows: 5, required: true, placeholder: "Describe your issue...", class: "mt-1 block w-full rounded-md border-gray-300 px-2 py-2 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+        </div>
+
+        <div>
+          <%= form.label :priority, "Priority", class: "block text-sm font-medium text-gray-700" %>
+          <%= form.select :priority, [['Low', 'low'], ['Medium', 'medium'], ['High', 'high']], { prompt: 'Select Priority' }, { required: true, class: "mt-1 block px-2 py-2 w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" } %>
+        </div>
+
+        <div class="flex justify-end space-x-3">
+          <%= link_to "Cancel", tickets_path, class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+          <%= form.submit "Create Ticket", class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

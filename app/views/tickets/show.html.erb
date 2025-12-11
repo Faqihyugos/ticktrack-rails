@@ -1,0 +1,150 @@
+<div class="max-w-4xl mx-auto">
+  <div class="mb-6">
+    <%= link_to "← Back to Tickets", tickets_path, class: "text-blue-600 hover:text-blue-800 font-medium" %>
+  </div>
+
+  <!-- Ticket Detail Card -->
+  <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+    <div class="px-4 py-5 sm:px-6 flex justify-between items-center">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900"><%= @ticket.title %></h1>
+        <p class="mt-1 text-sm text-gray-500"><%= @ticket.code %></p>
+      </div>
+      <% if current_user.user_role == "admin" || @ticket.user_id == current_user.id %>
+        <%= link_to "Edit Ticket", edit_ticket_path(@ticket), class: "inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+      <% end %>
+    </div>
+    <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+      <dl class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
+        <div class="sm:col-span-2">
+          <dt class="text-sm font-medium text-gray-500">Description</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= simple_format(@ticket.description) %></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Status</dt>
+          <dd class="mt-1">
+            <% status_class = case @ticket.status
+                               when "open" then "bg-yellow-100 text-yellow-800"
+                               when "onprogress" then "bg-blue-100 text-blue-800"
+                               when "resolved" then "bg-green-100 text-green-800"
+                               when "rejected" then "bg-red-100 text-red-800"
+                               end %>
+            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= status_class %>">
+              <%= @ticket.status.titleize %>
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Priority</dt>
+          <dd class="mt-1">
+            <% priority_class = case @ticket.priority
+                                when "low" then "bg-gray-100 text-gray-800"
+                                when "medium" then "bg-orange-100 text-orange-800"
+                                when "high" then "bg-red-100 text-red-800"
+                                end %>
+            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full <%= priority_class %>">
+              <%= @ticket.priority.titleize %>
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Created By</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @ticket.user.name %></dd>
+        </div>
+        <div>
+          <dt class="text-sm font-medium text-gray-500">Created At</dt>
+          <dd class="mt-1 text-sm text-gray-900"><%= @ticket.created_at.strftime("%d %b %Y %H:%M") %></dd>
+        </div>
+        <% if @ticket.completed_at.present? %>
+          <div class="sm:col-span-2">
+            <dt class="text-sm font-medium text-gray-500">Completed At</dt>
+            <dd class="mt-1 text-sm text-gray-900"><%= @ticket.completed_at.strftime("%d %b %Y %H:%M") %></dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
+  </div>
+
+  <!-- Replies Section -->
+  <div class="bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6">
+      <h2 class="text-lg font-medium text-gray-900">Replies (<%= @ticket_replies.count %>)</h2>
+    </div>
+    <div class="border-t border-gray-200">
+      <% if @ticket_replies.any? %>
+        <div class="divide-y divide-gray-200">
+          <% @ticket_replies.each do |reply| %>
+            <div class="px-4 py-5 sm:px-6 <%= reply.user.user_role == 'admin' ? 'bg-blue-50' : 'bg-white' %>">
+              <div class="flex justify-between items-start">
+                <div class="flex-1">
+                  <div class="flex items-center">
+                    <span class="text-sm font-medium text-gray-900"><%= reply.user.name %></span>
+                    <% if reply.user.user_role == "admin" %>
+                      <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">Admin</span>
+                    <% end %>
+                    <span class="ml-2 text-sm text-gray-500"><%= reply.created_at.strftime("%d %b %Y %H:%M") %></span>
+                  </div>
+                  <div class="mt-2 text-sm text-gray-700">
+                    <%= simple_format(reply.content) %>
+                  </div>
+                </div>
+                <% if current_user.user_role == "admin" || reply.user_id == current_user.id %>
+                  <%= button_to "Delete", ticket_ticket_reply_path(@ticket, reply), method: :delete, data: { confirm: "Are you sure?" }, class: "ml-4 text-red-600 hover:text-red-900 text-sm" %>
+                <% end %>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="px-4 py-10 text-center text-gray-500">
+          <p class="text-sm">No replies yet. Be the first to reply!</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Add Reply Form -->
+  <div class="mt-6 bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6">
+      <h3 class="text-lg font-medium text-gray-900">Add Reply</h3>
+    </div>
+    <div class="border-t border-gray-200 px-4 py-5 sm:px-6">
+      <%= form_with model: [:ticket, @ticket.ticket_replies.build], url: ticket_ticket_replies_path(@ticket), class: "space-y-4" do |form| %>
+        <% if form.object.errors.any? %>
+          <div class="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded">
+            <h4 class="font-medium"><%= pluralize(form.object.errors.count, "error") %> prohibited this reply:</h4>
+            <ul class="mt-2 list-disc list-inside text-sm">
+              <% form.object.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div>
+          <%= form.label :content, "Your Reply", class: "block text-sm font-medium text-gray-700" %>
+          <%= form.text_area :content, rows: 4, required: true, placeholder: "Enter your reply...", class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm px-2 py-2 focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+        </div>
+
+        <% if current_user.user_role == "admin" %>
+          <div>
+            <%= label_tag "ticket_reply[status]", "Update Status", class: "block text-sm font-medium text-gray-700" %>
+            <%= select_tag "ticket_reply[status]", 
+                options_for_select([
+                  ['Keep Current Status', ''],
+                  ['Open', 'open'],
+                  ['On Progress', 'onprogress'],
+                  ['Resolved', 'resolved'],
+                  ['Rejected', 'rejected']
+                ], @ticket.status),
+                class: "mt-1 block w-full rounded-md px-2 py-2 border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm" %>
+          </div>
+        <% end %>
+
+        <div class="flex justify-end">
+          <%= form.submit "Post Reply", class: "inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>

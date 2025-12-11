@@ -1,0 +1,50 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  host: localhost
+  username: <%= ENV["DB_USERNAME"] %>
+  password: <%= ENV["DB_PASSWORD"] %>
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+
+development:
+  <<: *default
+  database: <%= ENV["DB_NAME_DEVELOPMENT"] %>
+
+test:
+  <<: *default
+  database: <%= ENV["DB_NAME_TEST"] %>
+
+# Store production database settings using environment variables.
+production:
+  # Koneksi utama untuk ActiveRecord
+  primary:
+    # Menggunakan DATABASE_URL untuk koneksi utama
+    url: <%= ENV["DATABASE_URL"] %>
+    # Kredensial default diambil dari ENV["DATABASE_URL"]
+    <<: *default
+    # Hapus baris host/username/password default jika DATABASE_URL digunakan sepenuhnya
+    host: <%= URI.parse(ENV["DATABASE_URL"]).host %>
+    username: <%= URI.parse(ENV["DATABASE_URL"]).user %>
+    password: <%= URI.parse(ENV["DATABASE_URL"]).password %>
+
+  # Koneksi sekunder untuk data Cache yang sering diakses
+  cache:
+    # Menggunakan DATABASE_CACHE_URL untuk koneksi cache
+    url: <%= ENV["DATABASE_CACHE_URL"] %>
+    <<: *default
+    migrations_paths: db/cache_migrate
+
+  # Koneksi sekunder untuk Queue (Active Job backend)
+  queue:
+    # Menggunakan DATABASE_QUEUE_URL untuk koneksi queue
+    url: <%= ENV["DATABASE_QUEUE_URL"] %>
+    <<: *default
+    migrations_paths: db/queue_migrate
+
+  # Koneksi untuk Action Cable (WebSockets)
+  cable:
+    # Menggunakan DATABASE_CABLE_URL untuk koneksi cable
+    url: <%= ENV["DATABASE_CABLE_URL"] %>
+    <<: *default
+    migrations_paths: db/cable_migrate
